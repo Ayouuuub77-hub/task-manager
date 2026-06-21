@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Mes tâches</title>
+
+<style>
+    body{
+        font-family: Arial;
+    }
+
+    fieldset{
+        width: 700px;
+    }
+
+    table{
+        border-collapse: collapse;
+        width: 700px;
+    }
+
+    table, th, td{
+        border:1px solid black;
+    }
+
+    th, td{
+        padding:8px;
+        text-align:center;
+    }
+
+    .terminee{
+        text-decoration: line-through;
+        color: gray;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Mes tâches</h1>
+
+<fieldset>
+    <legend>Nouvelle Tâche :</legend>
+
+    ID :
+    <input type="text" id="id">
+    <button id="lire">Lire</button>
+
+    <br><br>
+
+    Titre :
+    <input type="text" id="titre" placeholder="Description de la tâche">
+
+    <br><br>
+
+    Priorité :
+    <input type="radio" name="priorite" value="Urgent">Urgent
+    <input type="radio" name="priorite" value="Normale" checked>Normale
+    <input type="radio" name="priorite" value="Faible">Faible
+
+    <br><br>
+
+    <button onclick="ajouterTache()">Ajouter la tâche</button>
+
+</fieldset>
+
+<h2>Liste des tâches</h2>
+
+<p id="compteur">
+    Nombre des tâches terminées : 0 sur 1
+</p>
+
+<table id="tableTaches">
+    <tr>
+        <th>ID</th>
+        <th>Titre</th>
+        <th>Priorité</th>
+        <th>Action</th>
+    </tr>
+
+    <tr>
+        <td>1</td>
+        <td>Réviser Javascript</td>
+        <td style="color:red;">Urgent</td>
+        <td>
+            <button onclick="terminer(this)">Terminer</button>
+        </td>
+    </tr>
+
+</table>
+
+<script>
+    function validation(){
+
+        let id = document.getElementById("id").value;
+        let titre = document.getElementById("titre").value;
+
+        if(id == "" || titre == ""){
+            alert("ID et TITRE obligatoires !");
+            return false;
+        }
+
+        return true;
+    }
+
+    function ajouterTache(){
+
+        if(!validation()){
+            return;
+        }
+
+        let id = document.getElementById("id").value;
+        let titre = document.getElementById("titre").value;
+
+        let priorite =
+        document.querySelector('input[name="priorite"]:checked').value;
+
+        let table = document.getElementById("tableTaches");
+
+        let ligne = table.insertRow();
+
+        let c1 = ligne.insertCell(0);
+        let c2 = ligne.insertCell(1);
+        let c3 = ligne.insertCell(2);
+        let c4 = ligne.insertCell(3);
+
+        c1.innerHTML = id;
+        c2.innerHTML = titre;
+        c3.innerHTML = priorite;
+
+
+        if(priorite == "Urgent"){
+            c3.style.color = "red";
+        }
+
+        if(priorite == "Faible"){
+            c3.style.color = "green";
+        }
+
+        c4.innerHTML =
+        '<button onclick="terminer(this)">Terminer</button>';
+
+        actualiser();
+    }
+
+    document.getElementById("lire").addEventListener("click", function(){
+
+        let idRecherche = document.getElementById("id").value;
+
+        let table = document.getElementById("tableTaches");
+
+        for(let i=1; i<table.rows.length; i++){
+
+            let id = table.rows[i].cells[0].innerHTML;
+
+            if(id == idRecherche){
+
+                document.getElementById("titre").value =
+                table.rows[i].cells[1].innerHTML;
+
+                alert("Tâche trouvée !");
+                return;
+            }
+        }
+
+        alert("Tâche non trouvée !");
+    });
+
+    function terminer(btn){
+
+        if(confirm("Confirmer la fin de cette tâche ?")){
+
+            let ligne = btn.parentNode.parentNode;
+
+            ligne.classList.add("terminee");
+
+            btn.disabled = true;
+
+            actualiser();
+        }
+    }
+
+    function actualiser(){
+
+        let table = document.getElementById("tableTaches");
+
+        let total = table.rows.length - 1;
+
+        let terminees =
+        document.querySelectorAll(".terminee").length;
+
+        document.getElementById("compteur").innerHTML =
+        "Nombre des tâches terminées : "
+        + terminees + " sur " + total;
+    }
+
+</script>
+
+</body>
+</html>
